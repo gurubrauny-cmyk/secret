@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>кое-что важное 🤍</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #050505;
+      color: #ffffff;
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Первый экран */
+    #intro {
+      padding: 20px;
+      max-width: 400px;
+      width: 100%;
+    }
+    .sys-line {
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: #cccccc;
+    }
+    .red { color: #ff2a55; }
+    .green { color: #2ecc71; }
+    .prompt {
+      margin: 25px 0;
+      font-size: 15px;
+    }
+    .btn {
+      background-color: #ff1e42;
+      color: white;
+      border: none;
+      padding: 15px 25px;
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 0 15px rgba(255, 30, 66, 0.4);
+      transition: transform 0.2s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .hint {
+      margin-top: 15px;
+      font-size: 12px;
+      color: #666666;
+    }
+
+    /* Второй экран (анимация) */
+    #love-screen {
+      display: none;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    .word {
+      position: absolute;
+      font-family: sans-serif;
+      font-weight: bold;
+      opacity: 0;
+      animation: fadeInOut 4s ease-in-out infinite;
+    }
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.1); }
+      100% { opacity: 0; transform: scale(0.9); }
+    }
+  </style>
+</head>
+<body onclick="openSecret()">
+
+  <div id="intro">
+    <div class="sys-line"><span class="red">[system]</span> Initializing heart.PROTOCOL_v2.0...</div>
+    <div class="sys-line"><span class="red">[status]</span> <span class="green">READY</span></div>
+    <div class="prompt">&gt; Секретное сообщение для тебя, открой его</div>
+    <button class="btn">🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button>
+    <div class="hint">(или просто нажми в любом месте)</div>
+  </div>
+
+  <div id="love-screen"></div>
+
+  <script>
+    let opened = false;
+    const phrases = [
+      "Я тебя люблю", "I love you", "Te amo", "Je t'aime",
+      "Ich liebe dich", "사랑해", "愛してる", "Ti amo",
+      "Seni seviyorum", "Anh yêu em", "Σ' αγαπώ", "Мен сені жақсы көремін"
+    ];
+    const colors = ["#ffffff", "#ff4d6d", "#ff758f", "#c9184a", "#ffb3c1"];
+
+    function openSecret() {
+      if (opened) return;
+      opened = true;
+      document.getElementById('intro').style.display = 'none';
+      const screen = document.getElementById('love-screen');
+      screen.style.display = 'flex';
+
+      setInterval(() => {
+        const el = document.createElement('div');
+        el.className = 'word';
+        el.innerText = phrases[Math.floor(Math.random() * phrases.length)];
+        el.style.color = colors[Math.floor(Math.random() * colors.length)];
+        el.style.fontSize = (Math.random() * 16 + 14) + 'px';
+        el.style.left = (Math.random() * 75 + 5) + '%';
+        el.style.top = (Math.random() * 80 + 10) + '%';
+        screen.appendChild(el);
+        setTimeout(() => el.remove(), 4000);
+      }, 300);
+    }
+  </script>
+</body>
+</html>
