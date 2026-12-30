@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>кое-что важное 🤍</title>
   <meta property="og:title" content="кое-что важное 🤍">
-<meta property="og:description" content="Нажми, чтобы открыть секретное сообщение">
-<meta property="og:type" content="website">
+  <meta property="og:description" content="Нажми, чтобы открыть секретное сообщение">
+  <meta property="og:type" content="website">
   <style>
     body {
       margin: 0;
@@ -27,6 +27,7 @@
       padding: 20px;
       max-width: 400px;
       width: 100%;
+      z-index: 10;
     }
     .sys-line {
       font-size: 14px;
@@ -60,27 +61,53 @@
       color: #666666;
     }
 
-    /* Второй экран (анимация) */
+    /* Второй экран: Сердце из слов */
     #love-screen {
       display: none;
       position: relative;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
       justify-content: center;
       align-items: center;
-      flex-direction: column;
+    }
+    .heart-box {
+      position: relative;
+      width: 340px;
+      height: 340px;
+      animation: pulse 2s infinite ease-in-out;
     }
     .word {
       position: absolute;
       font-family: sans-serif;
       font-weight: bold;
+      font-size: 11px;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      text-shadow: 0 0 8px rgba(255, 42, 85, 0.7);
       opacity: 0;
-      animation: fadeInOut 4s ease-in-out infinite;
+      animation: appear 0.8s forwards;
     }
-    @keyframes fadeInOut {
-      0% { opacity: 0; transform: scale(0.8); }
-      50% { opacity: 1; transform: scale(1.1); }
-      100% { opacity: 0; transform: scale(0.9); }
+    .center-text {
+      position: absolute;
+      top: 48%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: sans-serif;
+      font-size: 20px;
+      font-weight: bold;
+      color: #ffffff;
+      text-align: center;
+      text-shadow: 0 0 15px #ff1e42;
+      opacity: 0;
+      animation: appear 1.5s 1s forwards;
+    }
+
+    @keyframes appear {
+      to { opacity: 1; }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
     }
   </style>
 </head>
@@ -94,35 +121,50 @@
     <div class="hint">(или просто нажми в любом месте)</div>
   </div>
 
-  <div id="love-screen"></div>
+  <div id="love-screen">
+    <div class="heart-box" id="heart-box">
+      <div class="center-text">Я тебя люблю ❤️</div>
+    </div>
+  </div>
 
   <script>
     let opened = false;
     const phrases = [
       "Я тебя люблю", "I love you", "Te amo", "Je t'aime",
       "Ich liebe dich", "사랑해", "愛してる", "Ti amo",
-      "Seni seviyorum", "Anh yêu em", "Σ' αγαπώ", "Мен сені жақсы көремін"
+      "Seni seviyorum", "Anh yêu em", "Σ' αγαπώ", "Мен сені жақсы көремін",
+      "Kocham Cię", "Te iubesc", "Jag älskar dig", "Miluji tě"
     ];
-    const colors = ["#ffffff", "#ff4d6d", "#ff758f", "#c9184a", "#ffb3c1"];
+    const colors = ["#ff4d6d", "#ff758f", "#ff8fa3", "#ffb3c1", "#ffffff"];
 
     function openSecret() {
       if (opened) return;
       opened = true;
       document.getElementById('intro').style.display = 'none';
       const screen = document.getElementById('love-screen');
+      const box = document.getElementById('heart-box');
       screen.style.display = 'flex';
 
-      setInterval(() => {
-        const el = document.createElement('div');
-        el.className = 'word';
-        el.innerText = phrases[Math.floor(Math.random() * phrases.length)];
-        el.style.color = colors[Math.floor(Math.random() * colors.length)];
-        el.style.fontSize = (Math.random() * 16 + 14) + 'px';
-        el.style.left = (Math.random() * 75 + 5) + '%';
-        el.style.top = (Math.random() * 80 + 10) + '%';
-        screen.appendChild(el);
-        setTimeout(() => el.remove(), 4000);
-      }, 300);
+      const totalWords = 48; // Количество слов по контуру сердца
+      for (let i = 0; i < totalWords; i++) {
+        setTimeout(() => {
+          const t = (i / totalWords) * 2 * Math.PI;
+          // Математическая формула сердца
+          const x = 16 * Math.pow(Math.sin(t), 3);
+          const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+
+          const el = document.createElement('div');
+          el.className = 'word';
+          el.innerText = phrases[i % phrases.length];
+          el.style.color = colors[i % colors.length];
+          
+          // Масштабирование под экран телефона
+          el.style.left = (170 + x * 9.5) + 'px';
+          el.style.top = (160 + y * 9.5) + 'px';
+          
+          box.appendChild(el);
+        }, i * 40); // Слова появляются по очереди по кругу
+      }
     }
   </script>
 </body>
